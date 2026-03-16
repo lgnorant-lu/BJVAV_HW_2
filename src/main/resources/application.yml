@@ -1,0 +1,80 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wrong-notebook
+
+  # H2 Database
+  datasource:
+    url: jdbc:h2:file:./data/wrong-notebook-db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # MongoDB - For Chat Memory
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/wrong-notebook}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: never
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  # Spring AI - OpenAI Compatible
+  ai:
+    openai:
+      # 全局降级配置，用于满足 ImageModel 等自动配置的要求
+      api-key: ${OPENAI_API_KEY:sk-placeholder}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      # Chat Model Config
+      chat:
+        api-key: ${OPENAI_API_KEY:sk-placeholder}
+        base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+        options:
+          model: ${OPENAI_MODEL:gpt-4o}
+          temperature: 0.3
+      # Embedding Model Config (独立供应商支持)
+      embedding:
+        api-key: ${EMBEDDING_API_KEY:${OPENAI_API_KEY:sk-placeholder}}
+        base-url: ${EMBEDDING_BASE_URL:${OPENAI_BASE_URL:https://api.openai.com}}
+        options:
+          model: ${EMBEDDING_MODEL:text-embedding-3-small}
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:myVeryLongAndSecureSecretKeyForJWTTokenGeneration2024WrongNotebook}
+  expiration: 86400000  # 24 hours in ms
+
+# File Storage
+storage:
+  upload-dir: ./uploads/images
+
+# App Settings
+app:
+  allow-registration: true
+  vector-store-path: ./data/vector-store.json
+  chat-memory-type: ${CHAT_MEMORY_TYPE:in-memory} # 可选: in-memory, mongodb
+
+logging:
+  level:
+    com.wrongnotebook: DEBUG
+    org.springframework.security: DEBUG
